@@ -1,0 +1,154 @@
+-- Online SQL Editor to Run SQL Online.
+-- Use the editor to create new tables, insert data and all other SQL operations.
+
+CREATE TABLE clientes (
+    id INTEGER PRIMARY KEY,
+    nome TEXT,
+    email TEXT,
+    cidade TEXT
+);
+
+CREATE TABLE produtos (
+    id INTEGER PRIMARY KEY,
+    nome TEXT,
+    preco REAL,
+    estoque INTEGER
+);
+
+CREATE TABLE pedidos (
+    id INTEGER PRIMARY KEY,
+    cliente_id INTEGER,
+    produto_id INTEGER,
+    quantidade INTEGER
+);
+
+-- 2
+INSERT INTO clientes VALUES
+(1, 'Ana', 'ana@email.com', 'Caxias do Sul'),
+(2, 'Bruno', 'bruno@email.com', 'Porto Alegre'),
+(3, 'Carlos', 'carlos@email.com', 'Farroupilha'),
+(4, 'Daniela', 'daniela@email.com', 'Bento Gonçalves'),
+(5, 'Eduardo', 'edu@email.com', 'Gramado');
+
+INSERT INTO produtos VALUES
+(1, 'Notebook', 3500, 10),
+(2, 'Celular', 2200, 8),
+(3, 'Tablet', 1500, 3),
+(4, 'Fone Bluetooth', 250, 15),
+(5, 'Smart TV', 4200, 2);
+
+INSERT INTO pedidos VALUES
+(1, 1, 1, 1),
+(2, 2, 2, 2),
+(3, 3, 3, 1),
+(4, 1, 4, 3),
+(5, 4, 5, 1),
+(6, 5, 2, 1),
+(7, 2, 4, 2),
+(8, 3, 1, 1);
+
+--3
+SELECT * FROM clientes;
+
+SELECT * FROM produtos
+WHERE preco > 1000;
+
+SELECT * FROM produtos
+WHERE estoque < 5;
+
+SELECT * FROM pedidos;
+
+SELECT nome, email FROM clientes;
+
+--4
+SELECT clientes.nome,
+COUNT(pedidos.id) AS total_pedidos
+FROM clientes
+LEFT JOIN pedidos
+ON clientes.id = pedidos.cliente_id
+GROUP BY clientes.nome;
+
+SELECT pedidos.id,
+clientes.nome AS cliente,
+produtos.nome AS produto
+FROM pedidos
+
+
+SELECT clientes.nome,
+SUM(produtos.preco * pedidos.quantidade) AS total_gasto
+FROM pedidos
+JOIN clientes ON pedidos.cliente_id = clientes.id
+JOIN produtos ON pedidos.produto_id = produtos.id
+GROUP BY clientes.nome;
+
+SELECT produtos.nome
+FROM produtos
+LEFT JOIN pedidos ON produtos.id = pedidos.produto_id
+WHERE pedidos.id IS NULL;
+
+SELECT clientes.nome,
+SUM(pedidos.quantidade) AS total_comprado
+FROM pedidos
+JOIN clientes ON pedidos.cliente_id = clientes.id
+GROUP BY clientes.nome
+ORDER BY total_comprado DESC
+LIMIT 1;
+
+--atividade5
+UPDATE produtos
+SET estoque = estoque - 1
+WHERE id = 1;
+
+DELETE FROM clientes
+WHERE id = 5;
+
+SELECT AVG(preco)AS media_preco,
+FROM produtos;
+
+SELECT * FROM produtos
+ORDER BY preco DESC
+LIMIT 3;
+
+SELECT clientes.nome,
+SUM(pedidos.quantidade) AS total_itens,
+SUM(produtos.preco * pedidos.quantidade) AS valor_total
+FROM pedidos
+JOIN clientes ON pedidos.cliente_id = clientes.id
+JOIN produtos ON pedidos.produto_id = produtos.id
+GROUP BY clientes.nome;
+
+--atividade6
+CREATE TABLE categorias (
+    id INTEGER PRIMARY KEY,
+    nome TEXT
+);
+
+ALTER TABLE produtos
+ADD COLUMN categoria_id INTEGER;
+
+INSERT INTO categorias VALUES
+(1, 'Informática'),
+(2, 'Telefonia'),
+(3, 'Acessórios'),
+(4, 'TV');
+
+UPDATE produtos SET categoria_id = 1 WHERE id = 1;
+UPDATE produtos SET categoria_id = 2 WHERE id = 2;
+UPDATE produtos SET categoria_id = 1 WHERE id = 3;
+UPDATE produtos SET categoria_id = 3 WHERE id = 4;
+UPDATE produtos SET categoria_id = 4 WHERE id = 5;
+
+-- Produtos por categoria
+SELECT produtos.nome, categorias.nome AS categoria
+FROM produtos
+JOIN categorias ON produtos.categoria_id = categorias.id;
+
+-- Categoria com mais vendas
+SELECT categorias.nome,
+SUM(pedidos.quantidade) AS total_vendas
+FROM pedidos
+JOIN produtos ON pedidos.produto_id = produtos.id
+JOIN categorias ON produtos.categoria_id = categorias.id
+GROUP BY categorias.nome
+ORDER BY total_vendas DESC
+LIMIT 1;
